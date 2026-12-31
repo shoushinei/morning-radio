@@ -1,0 +1,58 @@
+# AI早班车 设置文件
+# 注意：如果仓库是公开的，这个文件谁都能看到，生成的节目也谁都能听到。
+# 不要在这里写名字、公司、住址、家人、健康、钱之类的个人信息。
+
+[show]
+title = "AI早班车"
+description = "每天早上几分钟，用中文聊聊 AI 和编程圈的新鲜事。"
+author = "AI早班车"
+language = "zh-cn"
+# 每期大约多少字。中文语音大约每分钟 250～300 字，1500 字约 5～6 分钟。
+target_chars = 1500
+# 网站上保留最近几期（旧的会自动删掉，免得仓库越来越大）
+keep_episodes = 14
+
+[voice]
+# 晓晓（女声）。男声可以改成 "zh-CN-YunxiNeural"
+name = "zh-CN-XiaoxiaoNeural"
+# 语速和音调，比如 "+10%"、"-5%"、"+0Hz"
+rate = "+0%"
+pitch = "+0Hz"
+
+[listener]
+# 用来让稿子更贴近你。写兴趣就好，不要写能认出你本人的信息。
+about = "一名软件工程师，早上通勤时听。"
+interests = ["生成式AI和大模型", "编程语言和开发工具", "数据库和SQL", "Java、Python、React", "形式化验证（比如 Lean）"]
+# 节目风格
+style = "像朋友聊天一样轻松，但信息要准确；每条新闻说清楚是什么、为什么值得关注。"
+
+[llm]
+# provider = "gemini"：用 Google AI Studio 的免费额度（需要仓库 Secret：GEMINI_API_KEY）
+# provider = "openai"：任何兼容 OpenAI 接口的服务（需要 Secret：LLM_API_KEY，并在下面填 base_url）
+# provider = "none"：不用AI写稿，只把新闻标题念一遍
+provider = "gemini"
+# 按顺序尝试，前一个失败（额度用完、模型下线）就换下一个
+models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
+base_url = ""          # provider = "openai" 时填，例如 "https://openrouter.ai/api/v1"
+temperature = 0.8
+
+# 新闻来源（RSS 或 Atom）。可以随意增删。
+[[feeds]]
+name = "IT之家"
+url = "https://www.ithome.com/rss/"
+max_items = 8
+
+[[feeds]]
+name = "ITmedia AI+"
+url = "https://rss.itmedia.co.jp/rss/2.0/aiplus.xml"
+max_items = 6
+
+[[feeds]]
+name = "Hacker News"
+url = "https://hnrss.org/frontpage?points=150"
+max_items = 8
+
+[[feeds]]
+name = "少数派"
+url = "https://sspai.com/feed"
+max_items = 5

@@ -1,0 +1,97 @@
+name: AI早班车
+
+on:
+  schedule:
+    # GitHub 用的是 UTC 时间。21:17 UTC = 东京时间第二天早上 6:17。
+    # 整点（:00）排队的任务最多，常会晚很久，所以故意选一个不整的分钟。
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+    inputs:
+      script_text:
+        description: "直接念这段文字（留空就自动写稿）。第一行可以写「标题：xxx」"
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # 需要往 gh-pages 分支推送节目
+
+concurrency:
+  group: morning-radio
+  cancel-in-progress: false
+
+jobs:
+  episode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Tokyo
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: 安装 edge-tts
+        run: pip install -r requirements.txt
+
+      - name: 取出已经发布的节目（gh-pages 分支）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch gh-pages \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site \
+            || mkdir -p site
+          rm -rf site/.git
+
+      - name: 写稿并生成音频
+        id: make
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          SCRIPT_TEXT: ${{ github.event.inputs.script_text }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            owner="${GITHUB_REPOSITORY_OWNER,,}"
+            repo="${GITHUB_REPOSITORY#*/}"
+            if [ "$repo" = "${owner}.github.io" ]; then
+              SITE_URL="https://${owner}.github.io"
+            else
+              SITE_URL="https://${owner}.github.io/${repo}"
+            fi
+          fi
+          echo "网站地址：$SITE_URL"
+          python -m radio.main --site-dir site --site-url "$SITE_URL"
+
+      - name: 发布到 GitHub Pages（gh-pages 分支）
+        if: vars.PUBLISH_PAGES != 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "节目 $(date +%F)"
+          # 每次只保留一个提交，旧音频不会留在历史里，仓库不会越来越大
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+      - name: （可选）发到 Telegram
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          AUDIO: ${{ steps.make.outputs.audio }}
+          TITLE: ${{ steps.make.outputs.title }}
+        run: |
+          if [ -z "$TG_TOKEN" ] || [ -z "$TG_CHAT" ]; then
+            echo "没有设置 Telegram，跳过"; exit 0
+          fi
+          curl -sS -f -o /dev/null \
+            --form-string "chat_id=${TG_CHAT}" \
+            --form-string "title=${TITLE}" \
+            --form-string "performer=AI早班车" \
+            -F "audio=@${AUDIO};type=audio/mpeg" \
+            "https://api.telegram.org/bot${TG_TOKEN}/sendAudio"
+          echo "已发到 Telegram"

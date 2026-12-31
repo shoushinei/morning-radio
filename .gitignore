@@ -1,0 +1,7 @@
+.venv/
+site/
+test.txt
+__pycache__/
+*.pyc
+*.zip
+README.md
