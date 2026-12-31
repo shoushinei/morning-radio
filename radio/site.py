@@ -44,9 +44,10 @@ def load_episodes(site_dir: str) -> list[dict]:
 
 
 def add_episode(site_dir: str, ep: dict, keep: int) -> list[dict]:
-    eps = [e for e in load_episodes(site_dir) if e["date"] != ep["date"]]  # 同一天重跑就覆盖
+    # 每期用自己的编号（日期+时间），同一天可以有好几期，不会互相覆盖
+    eps = [e for e in load_episodes(site_dir) if e.get("id", e["date"]) != ep["id"]]
     eps.append(ep)
-    eps.sort(key=lambda e: e["date"], reverse=True)
+    eps.sort(key=lambda e: e["published"], reverse=True)
     for old in eps[keep:]:  # 删掉太旧的
         for k in ("audio", "text"):
             fp = os.path.join(site_dir, old.get(k, ""))

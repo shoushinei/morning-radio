@@ -69,7 +69,8 @@ def main() -> int:
 
     ep_dir = os.path.join(args.site_dir, "episodes")
     os.makedirs(ep_dir, exist_ok=True)
-    audio_rel, text_rel = f"episodes/{d:%Y-%m-%d}.mp3", f"episodes/{d:%Y-%m-%d}.txt"
+    ep_id = f"{now:%Y-%m-%d-%H%M}"  # 每次运行一个新编号，补跑也不会顶掉已有的节目
+    audio_rel, text_rel = f"episodes/{ep_id}.mp3", f"episodes/{ep_id}.txt"
     audio_path = os.path.join(args.site_dir, audio_rel)
 
     v = cfg.get("voice", {})
@@ -78,6 +79,7 @@ def main() -> int:
         f.write(f"{title}\n\n{body}\n")
 
     ep = {
+        "id": ep_id,
         "date": f"{d:%Y-%m-%d}",
         "title": f"{d.month}/{d.day} {title}",
         "summary": body[:120].replace("\n", " ") + "…",
