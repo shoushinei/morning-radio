@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
 import struct
 import zlib
-from datetime import datetime
+from datetime import datetime, timezone
 from email.utils import format_datetime
 from html import escape
 from zoneinfo import ZoneInfo
@@ -60,17 +62,29 @@ def _dur(sec: int) -> str:
     return f"{sec // 3600:02d}:{sec % 3600 // 60:02d}:{sec % 60:02d}"
 
 
+def _rfc822(iso: str) -> str:
+    # 播客 App 最常见的写法：UTC 时间加 GMT，例如 Thu, 31 Dec 2026 07:25:58 GMT
+    return format_datetime(datetime.fromisoformat(iso).astimezone(timezone.utc), usegmt=True)
+
+
+def _cover_version(site_dir: str) -> str:
+    with open(os.path.join(site_dir, "cover.png"), "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()[:8]
+
+
 def write_feed(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> None:
     base = site_url.rstrip("/")
+    cover = f"{base}/cover.png?v={_cover_version(site_dir)}"  # 换封面后让 App 重新下载
     items = []
     for e in eps:
-        pub = format_datetime(datetime.fromisoformat(e["published"]))
+        pub = _rfc822(e["published"])
+        guid = f"{base}/{e['date']}-{e['published'].replace(':', '').replace('-', '')[:15]}"
         desc = e.get("summary", "")
         items.append(f"""  <item>
    <title>{escape(e['title'])}</title>
    <description>{escape(desc)}</description>
    <pubDate>{pub}</pubDate>
-   <guid isPermaLink="false">{escape(base)}/{e['date']}</guid>
+   <guid isPermaLink="false">{escape(guid)}</guid>
    <enclosure url="{escape(base)}/{e['audio']}" length="{e['bytes']}" type="audio/mpeg"/>
    <itunes:duration>{_dur(e['seconds'])}</itunes:duration>
    <itunes:explicit>false</itunes:explicit>
@@ -84,7 +98,9 @@ def write_feed(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> Non
   <description>{escape(show['description'])}</description>
   <language>{escape(show.get('language', 'zh-cn'))}</language>
   <itunes:author>{escape(show.get('author', show['title']))}</itunes:author>
-  <itunes:image href="{escape(base)}/cover.png"/>
+  <itunes:image href="{escape(cover)}"/>
+  <image><url>{escape(cover)}</url><title>{escape(show['title'])}</title><link>{escape(base)}/</link></image>
+  <lastBuildDate>{_rfc822(datetime.now(timezone.utc).isoformat())}</lastBuildDate>
   <itunes:category text="Technology"/>
   <itunes:explicit>false</itunes:explicit>
   <itunes:block>Yes</itunes:block>
@@ -111,10 +127,11 @@ def write_index(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> No
 <meta name="robots" content="noindex">
 <title>{escape(show['title'])}</title>
 <link rel="alternate" type="application/rss+xml" href="feed.xml">
-<link rel="apple-touch-icon" href="cover.png">
+<link rel="apple-touch-icon" href="cover.png?v={_cover_version(site_dir)}">
 <style>body{{font-family:system-ui,sans-serif;max-width:640px;margin:2em auto;padding:0 1em}}
 li{{list-style:none;margin:1.5em 0}}audio{{width:100%}}h2{{font-size:1.05em}}code{{word-break:break-all}}</style>
 </head><body>
+<img src="cover.png?v={_cover_version(site_dir)}" alt="" style="width:160px;border-radius:12px">
 <h1>{escape(show['title'])}</h1>
 <p>{escape(show['description'])}</p>
 <p>播客订阅地址：<code>{escape(base)}/feed.xml</code></p>
@@ -129,8 +146,11 @@ li{{list-style:none;margin:1.5em 0}}audio{{width:100%}}h2{{font-size:1.05em}}cod
 
 def build(site_dir: str, site_url: str, show: dict, ep: dict) -> list[dict]:
     os.makedirs(os.path.join(site_dir, "episodes"), exist_ok=True)
-    if not os.path.exists(os.path.join(site_dir, "cover.png")):
-        _png(os.path.join(site_dir, "cover.png"))
+    cover = os.path.join(site_dir, "cover.png")
+    if os.path.exists(os.path.join("assets", "cover.png")):
+        shutil.copyfile(os.path.join("assets", "cover.png"), cover)  # 用仓库里自己的封面
+    elif not os.path.exists(cover):
+        _png(cover)
     open(os.path.join(site_dir, ".nojekyll"), "w").close()
     eps = add_episode(site_dir, ep, int(show.get("keep_episodes", 14)))
     write_feed(site_dir, site_url, show, eps)
