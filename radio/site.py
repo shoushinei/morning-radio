@@ -79,7 +79,7 @@ def write_feed(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> Non
     items = []
     for e in eps:
         pub = _rfc822(e["published"])
-        guid = f"{base}/{e['date']}-{e['published'].replace(':', '').replace('-', '')[:15]}"
+        guid = e.get("guid") or f"{base}/{e['date']}-{e['published'].replace(':', '').replace('-', '')[:15]}"
         desc = e.get("summary", "")
         items.append(f"""  <item>
    <title>{escape(e['title'])}</title>
