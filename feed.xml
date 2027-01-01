@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+ <channel>
+  <title>AI早班车</title>
+  <link>https://shoushinei.github.io/morning-radio/</link>
+  <atom:link href="https://shoushinei.github.io/morning-radio/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>一档按个人口味定制的私人电台。不限题材，每天早上聊一个少有人讲、又让人想听下去的话题，选题非常个人化。</description>
+  <language>zh-cn</language>
+  <itunes:author>AI早班车</itunes:author>
+  <itunes:image href="https://shoushinei.github.io/morning-radio/cover.png?v=aad40260"/>
+  <image><url>https://shoushinei.github.io/morning-radio/cover.png?v=aad40260</url><title>AI早班车</title><link>https://shoushinei.github.io/morning-radio/</link></image>
+  <lastBuildDate>Fri, 01 Jan 2027 01:56:53 GMT</lastBuildDate>
+  <itunes:category text="Technology"/>
+  <itunes:explicit>false</itunes:explicit>
+  <itunes:block>Yes</itunes:block>
+  <item>
+   <title>1/1 小泽一郎：拆了一辈子政党的人，八十四岁又建了一个</title>
+   <description>早上好，新年快乐，欢迎收听AI早班车。今天是二零二七年一月一日，星期五，元旦。新年第一期，我们来聊一个日本政坛的人物。他在国会待了五十六年多，亲手拆掉过好几个政党，又亲手建起好几个政党。去年他丢掉了议席，可就在圣诞节那天，一个以他为中心的新…</description>
+   <pubDate>Fri, 01 Jan 2027 01:54:55 GMT</pubDate>
+   <guid isPermaLink="false">https://shoushinei.github.io/morning-radio/2027-01-01-20270101T105455</guid>
+   <enclosure url="https://shoushinei.github.io/morning-radio/episodes/2027-01-01-1054-1.mp3" length="5537952" type="audio/mpeg"/>
+   <itunes:duration>00:15:23</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
+  <item>
+   <title>1/1 巴菲特最后的大动作：为什么偏偏买了谷歌</title>
+   <description>早上好，这里是AI早班车新年的第二期。今天是二零二七年一月一日，星期五。上一期我们聊了日本政坛的小泽一郎，这一期换个方向，聊金融和科技：一个一辈子说自己看不懂科技股的投资人，为什么在人生的最后一年多，带着伯克希尔·哈撒韦买进了几百亿美元的谷…</description>
+   <pubDate>Fri, 01 Jan 2027 01:53:55 GMT</pubDate>
+   <guid isPermaLink="false">https://shoushinei.github.io/morning-radio/2027-01-01-20270101T105355</guid>
+   <enclosure url="https://shoushinei.github.io/morning-radio/episodes/2027-01-01-1054-2.mp3" length="5414112" type="audio/mpeg"/>
+   <itunes:duration>00:15:02</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
+  <item>
+   <title>12/31 为什么多修一条路，反而更堵</title>
+   <description>晚上好，欢迎收听AI早班车。今天是十二月三十一日，星期四，跨年夜。今晚很多城市的路上会特别堵，所以今天这一期，我们就来聊一个和堵车有关、又特别反直觉的问题：为什么有时候多修一条路，交通反而变得更堵；而拆掉一条路，车流反而顺了？  这听起来像…</description>
+   <pubDate>Thu, 31 Dec 2026 11:21:01 GMT</pubDate>
+   <guid isPermaLink="false">https://shoushinei.github.io/morning-radio/2026-12-31-2021-v2</guid>
+   <enclosure url="https://shoushinei.github.io/morning-radio/episodes/2026-12-31-2021-v2.mp3" length="5513184" type="audio/mpeg"/>
+   <itunes:duration>00:15:19</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
+  <item>
+   <title>12/31 像人一样画画的AI</title>
+   <description>开场。  早上好，欢迎收听《AI画室早班车》。今天这一期，我们只聊一个问题：AI能不能像人一样画画？  我说的不是画得像不像，而是“画的过程”像不像。你可能看过画师的延时视频。一张白纸，先是几根很轻的线，定一下大概的构图；然后起稿，把人物和…</description>
+   <pubDate>Thu, 31 Dec 2026 07:25:58 GMT</pubDate>
+   <guid isPermaLink="false">https://shoushinei.github.io/morning-radio/2026-12-31-20261231T162558</guid>
+   <enclosure url="https://shoushinei.github.io/morning-radio/episodes/2026-12-31-1625.mp3" length="5266800" type="audio/mpeg"/>
+   <itunes:duration>00:14:38</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
+ </channel>
+</rss>
